@@ -1,4 +1,4 @@
-export type SiteLocale = "zh-CN" | "en-US";
+export type SiteLocale = "zh-CN" | "en-US" | "pt-BR";
 
 export const defaultSiteLocale: SiteLocale = "zh-CN";
 export const siteLocaleStorageKey = "edgeever.site.locale";
@@ -6,22 +6,51 @@ export const siteLocaleDataAttribute = "data-edgeever-site-locale";
 export const siteTaglines = {
   "zh-CN": "无需服务器、零费用、开源且原生支持 AI Agent 的自托管『印象笔记』替代品",
   "en-US": "A serverless, 100% free, open-source, and AI-native self-hosted Evernote alternative on Cloudflare.",
+  "pt-BR": "Uma alternativa ao Evernote autogerenciada, sem servidor, 100% gratuita, de código aberto e nativa em IA, rodando na Cloudflare.",
 } as const satisfies Record<SiteLocale, string>;
 
-export const getSiteLocale = (pathname: string): SiteLocale => (pathname === "/en" || pathname.startsWith("/en/") ? "en-US" : "zh-CN");
+// Path prefix used by each locale in the URL, e.g. "/en/features" or "/pt/features".
+// zh-CN has no prefix since it's the default locale served at the root.
+const localePathPrefixes = {
+  "zh-CN": "",
+  "en-US": "/en",
+  "pt-BR": "/pt",
+} as const satisfies Record<SiteLocale, string>;
+
+const nonDefaultLocales = (Object.keys(localePathPrefixes) as SiteLocale[]).filter(
+  (locale) => locale !== defaultSiteLocale
+);
+
+const stripLocalePrefix = (pathname: string): string => {
+  for (const locale of nonDefaultLocales) {
+    const prefix = localePathPrefixes[locale];
+    if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+      return pathname.slice(prefix.length) || "/";
+    }
+  }
+  return pathname;
+};
+
+export const getSiteLocale = (pathname: string): SiteLocale => {
+  for (const locale of nonDefaultLocales) {
+    const prefix = localePathPrefixes[locale];
+    if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+      return locale;
+    }
+  }
+  return defaultSiteLocale;
+};
 
 export const getLocalizedPath = (locale: SiteLocale, path: string) => {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const basePath = stripLocalePrefix(normalizedPath) || "/";
+  const prefix = localePathPrefixes[locale];
 
-  if (locale === "zh-CN") {
-    return normalizedPath === "/en" ? "/" : normalizedPath.replace(/^\/en(?=\/|$)/, "") || "/";
+  if (!prefix) {
+    return basePath;
   }
 
-  if (normalizedPath === "/") {
-    return "/en/";
-  }
-
-  return normalizedPath.startsWith("/en/") ? normalizedPath : `/en${normalizedPath}`;
+  return basePath === "/" ? `${prefix}/` : `${prefix}${basePath}`;
 };
 
 export const siteCopy = {
@@ -527,6 +556,259 @@ export const siteCopy = {
           summary: "Turn real notes into knowledge maps, tag cleanup plans, and higher-level personal knowledge workflows through MCP.",
           href: "/guides/advanced-play",
           cta: "Explore workflows",
+        },
+      ],
+    },
+  },
+  "pt-BR": {
+    layout: {
+      defaultDescription:
+        "O EdgeEver é um workspace de notas open source, sem servidor e 100% gratuito, com um fluxo clássico de três colunas, texto rico, cadernos aninhados e endpoint MCP remoto.",
+      defaultTitle: `EdgeEver - ${siteTaglines["pt-BR"]}`,
+      imageAlt: "Captura de tela do aplicativo de notas EdgeEver",
+      ogLocale: "pt_BR",
+    },
+    nav: {
+      homeAria: "Página inicial do EdgeEver",
+      features: "Recursos",
+      guides: "Guias",
+      deploy: "Implantar",
+      migration: "Migrar do Evernote",
+      evernoteMigration: "Migrar do Evernote",
+      memosMigration: "Migrar do Memos",
+      notionMigration: "Migrar do Notion",
+      advancedPlay: "Recursos com Agentes de IA",
+      blog: "Blog",
+      contact: "Contato",
+      privacy: "Privacidade",
+      demo: "Demonstração",
+      language: "Idioma",
+      languageMenu: "Mudar idioma",
+      tagAll: "Tudo",
+      tagMigration: "Migração",
+      tagMcp: "IA e MCP",
+      tagSelfHosted: "Implantação",
+      openSource: "Código aberto",
+    },
+    hero: {
+      slogan: siteTaglines["pt-BR"],
+      popHighlight: "Alternativa gratuita e autogerenciada ao Evernote",
+      demo: "Demonstração ao vivo",
+      agentInstall: "Implantar com IA",
+      imageAlt: "Prévia do produto EdgeEver",
+      badgeText: "💡 Sem servidor: migre do Evernote, Notion e Memos via Dual-MCP",
+      terminalCmd: "Implante o EdgeEver na Cloudflare: faça um fork de https://github.com/tianma-if/edgeever e vincule D1/R2",
+      terminalSub: "Nativo para Agentes · Copie o prompt para Cursor / Claude Code / Antigravity para implantar automaticamente",
+      copySuccess: "Prompt de implantação copiado! Cole no assistente de IA",
+      agentPromptText: `Implante o EdgeEver na Cloudflare:
+1. Faça um fork de https://github.com/tianma-if/edgeever
+2. Importe no Cloudflare Workers & Pages
+3. Vincule D1 (DB), R2 (RESOURCES) e defina o segredo EDGE_EVER_AUTH_PASSWORD
+4. Inicie o primeiro build e verifique /api/health`,
+    },
+    bento: {
+      eyebrow: "POR QUE EDGEEVER",
+      heading: "Reconstruído para conhecimento autogerenciado e fluxos de IA",
+      subheading: "Diga adeus a anúncios, limites de dispositivos e contas de servidor. Cada detalhe foi pensado para um segundo cérebro rápido, aberto e privado.",
+      card1: {
+        badge: "Interface clássica",
+        title: "Layout clássico de três colunas, mais rápido e leve",
+        desc: "Preserva a árvore de cadernos, a lista de notas e o editor principal. Aninhamento ilimitado, sem curva de aprendizado.",
+        subBadge: "100% a sensação do Evernote",
+        treeTitle: "Cadernos",
+        folder1: "01_Caixa_de_entrada_trabalho",
+        folder2: "02_Ideias_rascunhos",
+        folder3: "03_Notas_arquivadas",
+        folder4: "↳ 2026_Leituras",
+        listTitle: "Notas (18)",
+        note1Title: "Arquitetura do EdgeEver",
+        note1Sub: "Cloudflare Worker sem servidor e D1...",
+        note2Title: "Configuração do MCP remoto",
+        note2Sub: "Guia de configuração do token Antigravity...",
+        editorTitle: "Arquitetura do EdgeEver",
+        editorBody: "O EdgeEver combina o clássico layout de três colunas do Evernote com uma infraestrutura sem servidor 100% gratuita.",
+        editorSaveTag: "Salvo automaticamente no Cloudflare D1",
+      },
+      card2: {
+        badge: "Nativo em MCP",
+        title: "Sinergia nativa entre Agentes de IA e MCP remoto",
+        desc: "Endpoint MCP remoto integrado. Autorize Antigravity, Claude Code e Codex a ler, resumir e organizar suas notas diretamente.",
+        mockupStatus: "MCP conectado",
+        mockupCmd: "> mcp.search_notes(\"EdgeEver\")",
+        mockupResult: "5 notas relevantes encontradas. Resumo e etiquetas criados automaticamente.",
+      },
+      card3: {
+        badge: "Custo zero",
+        title: "Zero servidor, zero manutenção, 100% gratuito",
+        desc: "Roda nos planos gratuitos da Cloudflare (até 150 mil notas e 50 mil imagens). Todos os dados ficam seguros na sua própria conta Cloudflare.",
+        price: "R$0",
+        unit: "/ mês",
+        sub: "Zero custo de servidor",
+        metric: "150.000+",
+        metricSub: "Capacidade gratuita de notas",
+      },
+      card4: {
+        badge: "Cópia rica",
+        title: "Cópia em texto rico com um clique para criadores de conteúdo",
+        desc: "Converte Markdown instantaneamente em HTML estilizado com CSS inline, pronto para colar no Substack, Medium ou newsletters.",
+        srcTag: "Fonte Markdown",
+        actionBtn: "Copiar em texto rico com um clique",
+        previewTitle: "# Título 1: Texto rico e CSS",
+        previewBody: "Com CSS inline, cole instantaneamente no Substack ou em newsletters.",
+      },
+      card5: {
+        badge: "Soberania de dados",
+        title: "Arquitetura de dados aberta e backup em ZIP",
+        desc: "Construído sobre SQLite D1 padrão e API REST, com suporte a exportação/importação completa em ZIP com Markdown, Front Matter, anexos e histórico de versões.",
+        archiveTitle: "edgeever-backup.zip",
+        archiveSub: "Markdown + Anexos + Histórico de revisões",
+      },
+    },
+    marquee: {
+      title: "Recorte contínuo, sincronização multi-dispositivo e sinergia de ecossistema",
+      subtitle: "Do recorte de páginas pelo navegador e captura via PWA no celular, até o MCP remoto e fluxos de trabalho entre plataformas.",
+      items: [
+        {
+          tag: "Web Clipper",
+          title: "Extensão para Chrome & Edge",
+          desc: "Extensão oficial da loja para recortar artigos, seleções e favoritos",
+          icon: "bx:bx-extension",
+          color: "from-emerald-500/10 to-teal-500/5",
+        },
+        {
+          tag: "Multiplataforma",
+          title: "Captura rápida via PWA e celular",
+          desc: "Captura instantânea no desktop, iOS e Android com fila de sincronização offline",
+          icon: "bx:bx-mobile-alt",
+          color: "from-teal-500/10 to-emerald-500/5",
+        },
+        {
+          tag: "Sem limites",
+          title: "Dispositivos ativos ilimitados",
+          desc: "API autogerenciada remove as restrições comerciais de limite de dispositivos",
+          icon: "bx:bx-devices",
+          color: "from-emerald-600/10 to-green-500/5",
+        },
+        {
+          tag: "Ecossistema de IA",
+          title: "Endpoint MCP remoto",
+          desc: "Conecte Antigravity, Claude Code e Codex para resumos inteligentes",
+          icon: "bx:bxs-bot",
+          color: "from-green-500/10 to-emerald-500/5",
+        },
+        {
+          tag: "Sinergia de dados",
+          title: "Sincronização com Notion e Bitable",
+          desc: "Transforme notas do dia a dia em bancos de dados estruturados via MCP",
+          icon: "bx:bx-data",
+          color: "from-teal-600/10 to-emerald-600/5",
+        },
+        {
+          tag: "Criadores de conteúdo",
+          title: "Cópia rica para Substack e newsletters",
+          desc: "Converta Markdown em HTML estilizado com CSS inline em 1 clique",
+          icon: "bx:bx-copy",
+          color: "from-emerald-500/10 to-teal-500/5",
+        },
+        {
+          tag: "Migração",
+          title: "Importador do Evernote e Notion",
+          desc: "Script automatizado de importação ENEX e ferramentas de migração dual-MCP",
+          icon: "bx:bx-transfer",
+          color: "from-green-600/10 to-teal-500/5",
+        },
+        {
+          tag: "Soberania de dados",
+          title: "Arquivo ZIP sem perdas",
+          desc: "Exportação e recuperação completa do SQLite D1 com Markdown e histórico de versões",
+          icon: "bx:bx-archive",
+          color: "from-teal-500/10 to-emerald-500/5",
+        },
+      ],
+    },
+    features: {
+      heading: "Um workspace de notas pessoal reconstruído para autogerenciamento",
+      items: [
+        {
+          title: "Sem servidor, zero manutenção, 100% gratuito",
+          summary: "Diga adeus às taxas de aluguel de servidor e à gestão complexa de sistemas. O EdgeEver roda inteiramente dentro dos planos gratuitos da Cloudflare.",
+          points: [
+            "Sem necessidade de servidor: nada de configurar Docker, Nginx ou SSL. Implante direto na Cloudflare com uma ferramenta simples.",
+            "100% gratuito para sempre: aproveite ao máximo os planos gratuitos do Cloudflare Workers, D1 e R2 (suporta até 150 mil notas e 50 mil imagens).",
+            "Propriedade total dos dados: sem servidor não significa armazenamento de terceiros. Todas as suas notas ficam seguras dentro da sua própria conta Cloudflare.",
+          ],
+        },
+        {
+          title: "Nativo para Agentes de IA",
+          summary: "API REST, esquema OpenAPI e endpoint MCP remoto integrados permitem que assistentes de IA leiam, criem e organizem notas com segurança.",
+          points: [
+            "Gere um token MCP no aplicativo para conectar o EdgeEver ao Codex, Claude Code, Antigravity e ferramentas semelhantes.",
+            "Útil para resumos de ideias, etiquetagem automática, organização de mapas de conhecimento e busca entre notas.",
+            "Também pode se conectar a ferramentas como bancos de dados do Notion e Feishu Bitable, transformando informações dispersas das notas do dia a dia em dados estruturados.",
+            "Os fluxos de trabalho dos Agentes operam na sua instância privada, e não em uma plataforma de notas fechada.",
+          ],
+        },
+        {
+          title: "Fluxo clássico de três colunas",
+          summary: "A árvore de cadernos, a lista de notas e o editor permanecem familiares para quem migra no estilo Evernote.",
+          points: [
+            "Cadernos aninhados ilimitados sustentam bases de conhecimento pessoais de longo prazo.",
+            "Arraste cadernos para reordenar ou mudar a hierarquia, e mova ou mescle notas em lote.",
+            "Um editor de texto rico baseado em TipTap inclui histórico de versões das notas para revisar conteúdos anteriores.",
+          ],
+        },
+        {
+          title: "Dados abertos, migração facilitada",
+          summary: "As notas continuam disponíveis como JSON estruturado, Markdown e texto simples, com importação e exportação nativas em ZIP do EdgeEver para edição, APIs, busca, agentes e recuperação completa.",
+          points: [
+            "O conteúdo fica no Cloudflare D1, baseado em SQLite padrão, e pode ser lido via API, MCP ou CLI.",
+            "A importação e exportação nativas em ZIP do EdgeEver incluem Markdown, Front Matter, cadernos aninhados, anexos e histórico de revisões para recuperação completa entre instâncias.",
+            "O suporte à importação do Evernote reduz o custo de migrar de uma biblioteca de notas já existente.",
+            "O Markdown mantém a portabilidade dos fluxos de importação, exportação e agentes.",
+          ],
+        },
+        {
+          title: "Sincronização multi-dispositivo, sem limites",
+          summary: "Use o EdgeEver no computador, celular ou tablet sem limite de dispositivos e com uma experiência amigável para PWA.",
+          points: [
+            "Sem limite de dispositivos: a API autogerenciada elimina as restrições comerciais sobre o número de dispositivos conectados ativos.",
+            "Abra no navegador ou instale como PWA para capturas rápidas.",
+            "As notas existentes contam com rascunhos offline e uma fila de sincronização local para conexões instáveis.",
+          ],
+        },
+        {
+          title: "Uma instância, contas isoladas",
+          summary: "Crie contas para a família ou uma pequena equipe, dando a cada pessoa um workspace de notas privado e separado.",
+          points: [
+            "O proprietário pode criar ou desativar contas de membros e redefinir senhas; o registro público permanece fechado.",
+            "Cada membro tem cadernos, notas, anexos, Lixeira e dados de importação/exportação isolados.",
+            "Os tokens MCP são isolados por espaço de trabalho, então os Agentes de IA só acessam dados explicitamente autorizados.",
+          ],
+        },
+      ],
+    },
+    guides: {
+      eyebrow: "Guias do EdgeEver",
+      heading: "Implante, migre e coloque agentes de IA para trabalhar",
+      description: "Os caminhos mais rápidos no EdgeEver: implante sua própria instância, migre um arquivo existente do Evernote e depois conecte fluxos de trabalho de IA com MCP.",
+      items: [
+        {
+          title: "Duas formas de implantar o EdgeEver",
+          summary: "Deixe um Agente de IA concluir a implantação online, ou configure o mesmo fluxo online a partir de um fork no GitHub.",
+          href: "/blog/ai-agent-deploy-cloudflare",
+          cta: "Ler guia de implantação",
+        },
+        {
+          title: "Migrar do Evernote",
+          summary: "Use o MCP do EdgeEver, o evernote-backup e o script de importação ENEX para migrar uma biblioteca de notas antiga para sua instância autogerenciada.",
+          href: "/blog/evernote-migration-guide",
+          cta: "Ler guia de migração",
+        },
+        {
+          title: "Recursos avançados com Agentes de IA",
+          summary: "Transforme notas reais em mapas de conhecimento, planos de organização de etiquetas e fluxos de trabalho de conhecimento pessoal mais avançados usando MCP.",
+          href: "/guides/advanced-play",
+          cta: "Explorar fluxos de trabalho",
         },
       ],
     },

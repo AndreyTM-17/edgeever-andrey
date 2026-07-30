@@ -1,6 +1,6 @@
 import type { ImageWidthPresetId } from "./image-display";
 
-export type MobileEditorLocale = "zh-CN" | "en-US";
+export type MobileEditorLocale = "zh-CN" | "en-US" | "pt-BR";
 
 export type MobileEditorToolbarActionId =
   | "image"
@@ -71,7 +71,36 @@ const MOBILE_EDITOR_COPY = {
       full: "Full",
     },
   },
-} as const;
+  "pt-BR": {
+    placeholder: "Comece a escrever...",
+    toolbar: "Barra de ferramentas do editor",
+    actions: {
+      image: "Enviar imagem",
+      bold: "Negrito",
+      bulletList: "Lista com marcadores",
+      increaseListIndent: "Aumentar nível da lista (Tab)",
+      decreaseListIndent: "Diminuir nível da lista (Shift + Tab)",
+      blockquote: "Citação",
+      horizontalRule: "Divisor",
+    },
+    imageScale: "Tamanho de exibição da imagem",
+    imageSizes: {
+      small: "Pequena",
+      medium: "Média",
+      large: "Grande",
+      full: "Completa",
+    },
+  },
+} as const satisfies Record<
+  MobileEditorLocale,
+  {
+    placeholder: string;
+    toolbar: string;
+    actions: Record<MobileEditorToolbarActionId, string>;
+    imageScale: string;
+    imageSizes: Record<ImageWidthPresetId, string>;
+  }
+>;
 
 export const getMobileEditorPlaceholder = (locale: MobileEditorLocale): string =>
   MOBILE_EDITOR_COPY[locale].placeholder;

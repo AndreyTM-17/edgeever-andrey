@@ -6,7 +6,7 @@ const LOCALE_PREFERENCE_KEY = "edgeever.mobile.localePreference";
 const THEME_PREFERENCE_KEY = "edgeever.mobile.themePreference";
 
 export type MobileMemoListDensity = "preview" | "compact";
-export type MobileLocalePreference = "system" | "zh-CN" | "en-US";
+export type MobileLocalePreference = "system" | "zh-CN" | "en-US" | "pt-BR";
 export type MobileThemePreference = "system" | "light" | "dark";
 
 export const readMobileMemoListDensity = async (): Promise<MobileMemoListDensity> => {

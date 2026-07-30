@@ -82,7 +82,7 @@ export const MobileMermaidDiagram = ({
   source,
   theme,
 }: {
-  locale: "zh-CN" | "en-US";
+  locale: "zh-CN" | "en-US" | "pt-BR";
   source: string;
   theme: "light" | "dark";
 }) => {

@@ -62,7 +62,7 @@ type LocalTiptapEditorProps = {
   onReady: (startupMs: number) => Promise<void>;
   onSearchResult?: (count: number, index: number) => Promise<void>;
   ref: Ref<LocalTiptapEditorRef>;
-  locale: "zh-CN" | "en-US";
+  locale: "zh-CN" | "en-US" | "pt-BR";
   theme: "light" | "dark";
 };
 
@@ -707,7 +707,7 @@ const loadMermaid = () => {
 };
 
 const createMobileCodeBlockExtension = (
-  locale: "zh-CN" | "en-US",
+  locale: "zh-CN" | "en-US" | "pt-BR",
   theme: "light" | "dark"
 ) => CodeBlock.extend({
   addNodeView() {
@@ -874,7 +874,7 @@ const createMobileCodeBlockExtension = (
 });
 
 const createMobileImageSizeControls = (
-  locale: "zh-CN" | "en-US",
+  locale: "zh-CN" | "en-US" | "pt-BR",
   updateWidth: (width: number) => void
 ) => {
   const controls = document.createElement("div");
@@ -929,7 +929,7 @@ const createMobileImageSizeControls = (
 
 const createProtectedImageExtension = (
   baseUrl: string,
-  locale: "zh-CN" | "en-US",
+  locale: "zh-CN" | "en-US" | "pt-BR",
   loadResource: (source: string) => Promise<string | null>
 ) => Image.extend({
   addAttributes() {
