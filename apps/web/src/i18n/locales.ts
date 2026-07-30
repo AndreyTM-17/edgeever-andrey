@@ -11,6 +11,7 @@ const legacyLocaleStorageKey = "edgeever.locale";
 export const localeLabels: Record<SupportedLocale, string> = {
   "zh-CN": "简体中文",
   "en-US": "English",
+  "pt-BR": "Português (Brasil)"
 };
 
 export const normalizeLocale = (locale: string | null | undefined): SupportedLocale | null => {
@@ -26,6 +27,10 @@ export const normalizeLocale = (locale: string | null | undefined): SupportedLoc
 
   if (normalized === "en" || normalized === "en-us" || normalized.startsWith("en-")) {
     return "en-US";
+  }
+
+  if(normalized === "pt" || normalized === "pt-br" || normalized.startsWith("pt-")) {
+    return "pt-BR";
   }
 
   return null;
