@@ -1,4 +1,4 @@
-export const supportedLocales = ["zh-CN", "en-US"] as const;
+export const supportedLocales = ["zh-CN", "en-US", "pt-BR"] as const;
 
 export type SupportedLocale = (typeof supportedLocales)[number];
 export type AppLocalePreference = "system" | SupportedLocale;
